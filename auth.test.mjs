@@ -92,3 +92,29 @@ test('signup and reset send distinct approved redirect URLs',async()=>{
 test('logout clears cookies and redirects',async()=>{
   const {post}=setup();const r=await post('/sair',{},authed);assert.equal(r.status,303);assert.equal(r.headers.getSetCookie().length,2);for(const c of r.headers.getSetCookie())assert.match(c,/Max-Age=0/);
 });
+
+test('same-origin form pages retain the Origin header without sharing referrer externally',async()=>{
+  const {get}=setup();
+  for(const path of ['/','/cadastro','/recuperar']){
+    const r=await get(path);
+    assert.equal(r.headers.get('referrer-policy'),'same-origin');
+    assert.match(r.headers.get('content-security-policy'),/form-action 'self'/);
+  }
+  const r=await setup({active:true}).get('/',authed);
+  assert.equal(r.headers.get('referrer-policy'),'same-origin');
+});
+test('every POST rejects null, missing and foreign origins before accessing Supabase',async()=>{
+  const calls=[];
+  const mock=async(url)=>{calls.push(url);throw Error('Unexpected API request')};
+  const handler=createHandler(app,mock);
+  for(const path of ['/entrar','/cadastro','/recuperar','/nova-senha','/sair']){
+    for(const from of [null,'null','https://evil.example',origin+'.evil.example','http://essencial.example','https://essencial.example:444']){
+      const headers={'content-type':'application/x-www-form-urlencoded',cookie:authed};
+      if(from!==null)headers.origin=from;
+      const r=await handler(new Request(origin+path,{method:'POST',headers,body:new URLSearchParams({email:'user@example.com',password:'password123',token:'test'})}),env);
+      assert.equal(r.status,403,path+' '+from);
+      assert.match(await r.text(),/Solicitação não autorizada/);
+    }
+  }
+  assert.equal(calls.length,0);
+});

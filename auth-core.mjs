@@ -6,7 +6,8 @@ const headers = {
   'content-type': 'text/html; charset=utf-8',
   'cache-control': 'private, no-store, max-age=0',
   'pragma': 'no-cache',
-  'referrer-policy': 'no-referrer',
+  // Prevent cross-origin referrers without nulling Origin on same-origin form POSTs.
+  'referrer-policy': 'same-origin',
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
   'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
