@@ -1,0 +1,10 @@
+name = "structure-essencial"
+main = "worker.mjs"
+compatibility_date = "2026-12-22"
+workers_dev = true
+
+# O HTML é importado como módulo Text no Worker; nenhuma pasta de assets
+# públicos é configurada. Cada solicitação passa pela autenticação.
+[vars]
+SUPABASE_URL = "https://szdkmtpjjafbvzhnvxmp.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vL4S3V_OpfTy3Tn2ulCWkw_jB0r5wUN"
