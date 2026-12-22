@@ -1,3 +1,5 @@
 import appHtml from './index.html';
+import salesHtml from './vendas.html';
 import { createHandler } from './auth-core.mjs';
-export default { fetch: createHandler(appHtml) };
+import { withSalesPage } from './sales-route.mjs';
+export default { fetch: withSalesPage(createHandler(appHtml), salesHtml) };
