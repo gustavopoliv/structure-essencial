@@ -8,3 +8,6 @@ workers_dev = true
 [vars]
 SUPABASE_URL = "https://szdkmtpjjafbvzhnvxmp.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vL4S3V_OpfTy3Tn2ulCWkw_jB0r5wUN"
+[previews.vars]
+SUPABASE_URL = "https://szdkmtpjjafbvzhnvxmp.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vL4S3V_OpfTy3Tn2ulCWkw_jB0r5wUN"
