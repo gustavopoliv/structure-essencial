@@ -30,12 +30,17 @@ function setup(opts={}){
       assert.equal(p.searchParams.get('user_id'),'eq.'+id);
       return opts.licenseOutage?json({},500):json(opts.active===undefined?[]:[{active:opts.active}]);
     }
+    if(p.pathname==='/rest/v1/rpc/essencial_has_hotmart_access'){
+      assert.equal(init.headers.authorization,'Bearer valid');
+      return opts.paidOutage?json({},503):json(opts.paid===true);
+    }
     if(['/auth/v1/signup','/auth/v1/recover','/auth/v1/logout'].includes(p.pathname))return json({});
     throw Error('Unexpected API '+url);
   };
   const handler=createHandler(app,mock);
-  const get=(path='/',cookie='')=>handler(new Request(origin+path,{headers:cookie?{cookie}:{}}),env);
-  const post=(path,fields={},cookie='',from=origin)=>handler(new Request(origin+path,{method:'POST',headers:{origin:from,cookie,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(fields)}),env);
+  const testEnv=opts.hotmart?{...env,HOTMART_ENABLED:'true'}:env;
+  const get=(path='/',cookie='')=>handler(new Request(origin+path,{headers:cookie?{cookie}:{}}),testEnv);
+  const post=(path,fields={},cookie='',from=origin)=>handler(new Request(origin+path,{method:'POST',headers:{origin:from,cookie,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(fields)}),testEnv);
   return {get,post,calls};
 }
 test('anonymous requests cannot retrieve app at root or direct HTML path',async()=>{
@@ -117,4 +122,14 @@ test('every POST rejects null, missing and foreign origins before accessing Supa
     }
   }
   assert.equal(calls.length,0);
+});
+
+
+test('Hotmart paid access only after confirmed session; old manual access remains',async()=>{
+  const paid=setup({hotmart:true,paid:true});assert.equal((await paid.get('/',authed)).status,200);assert.match(await (await paid.get('/',authed)).text(),/STORAGE=/);
+  assert.equal((await setup({hotmart:true,paid:false}).get('/',authed)).status,403);
+  assert.equal((await setup({hotmart:true,paid:true,unconfirmed:true}).get('/',authed)).status,200);
+  assert.ok(!(await (await setup({hotmart:true,paid:true,unconfirmed:true}).get('/',authed)).text()).includes("STORAGE='structure.essencial.v1'"));
+  assert.equal((await setup({hotmart:true,active:true,paidOutage:true}).get('/',authed)).status,200);
+  assert.equal((await setup({hotmart:true,paidOutage:true}).get('/',authed)).status,503);
 });

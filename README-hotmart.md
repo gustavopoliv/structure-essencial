@@ -1,0 +1,11 @@
+# Structure Essencial — automação Hotmart (prévia, ainda desativada)
+- O checkout público confirmado é https://pay.hotmart.com/C109133834S (R$ 47,90). A LP ainda mantém o botão de demonstração até validar o fluxo completo.
+- Execute hotmart.sql exclusivamente no Supabase Essencial. As licenças manuais existentes continuam válidas.
+- No Cloudflare, ambiente da branch auth-essencial, configure como **secrets** HOTMART_HOTTOK (token do Webhook Hotmart) e SUPABASE_HOTMART_SECRET (chave secreta sb_secret_ do projeto Essencial, nunca a chave pública). Não coloque segredos no GitHub, HTML ou chats.
+- Configure HOTMART_PRODUCT_ID (ID numérico do produto nas configurações da Hotmart; não o código do link de checkout) e HOTMART_ENABLED=true no ambiente de prévia, preservando as variáveis de autenticação existentes.
+- No Hotmart > Ferramentas > Webhook, escolha somente Structure Essencial, versão 2.0.0 e URL https://auth-essencial-structure-essencial.gustavo-oliv2506.workers.dev/webhook/hotmart; selecione Compra aprovada, Compra reembolsada, Chargeback e Compra cancelada.
+- Realize teste de entrega da Hotmart e confira o histórico e os registros na tabela. A aprovação usa a data de criação do evento de aprovação, com +12 meses de calendário em UTC. Não use dados fictícios no banco real de compradores; testes de entrega podem conter dados ilustrativos e não comprovam venda real.
+- Teste cadastro antes/depois da aprovação, e-mail confirmado, compra pendente, duplicação de evento/transação, vencimento, reembolso/chargeback e contas sem licença. O acesso será consultado no login/recarga; não revoga uma página já aberta ou cópia offline.
+- Não reative automaticamente uma transação cancelada/reembolsada: reconcilie exceções manualmente. Uma nova compra com nova transação abre novo período; não empilha meses de períodos sobrepostos.
+- Antes de abrir vendas, confirme que o GitHub Pages e versões antigas sem autenticação não oferecem acesso público ao app, e valide privacidade, SMTP e a entrega do guia da Hotmart. Só então altere o botão da LP.
+- Testes locais: node --test auth.test.mjs sales.test.mjs hotmart.test.mjs. São testes unitários, não uma execução da migração real.

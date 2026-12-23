@@ -136,7 +136,11 @@ async function entitled(env,fetcher,session) {
   const response=await api(env,fetcher,'/rest/v1/essencial_access?select=active&user_id=eq.'+encodeURIComponent(session.user.id)+'&limit=1','GET',undefined,session.access);
   if(!response.ok)throw new Error('access unavailable');
   const rows=await response.json();
-  return Array.isArray(rows) && rows.length===1 && rows[0].active===true;
+  if(Array.isArray(rows) && rows.length===1 && rows[0].active===true)return true;
+  if(env.HOTMART_ENABLED!=='true')return false;
+  const paid=await api(env,fetcher,'/rest/v1/rpc/essencial_has_hotmart_access','POST',{},session.access);
+  if(!paid.ok)throw new Error('paid access unavailable');
+  return (await paid.json())===true;
 }
 export function createHandler(original,fetcher=globalThis.fetch) {
   if (!original.includes("STORAGE='structure.essencial.v1'") || !original.includes('<div class="top-actions">')) throw new Error('HTML incompatível');
@@ -198,3 +202,4 @@ export function createHandler(original,fetcher=globalThis.fetch) {
     } catch {return unavailable();}
   }
 }
+
